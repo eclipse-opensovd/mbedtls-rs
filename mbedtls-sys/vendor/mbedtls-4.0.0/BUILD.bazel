@@ -1,22 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load(":defines.bzl", "MBEDTLS_DEFINES")
 
 # Native Bazel build of the three static libraries the upstream CMake build
 # produces (tfpsacrypto, mbedx509, mbedtls). Source lists, include
 # directories and C standard follow the CMakeLists.txt files in this tree with
 # GEN_FILES=OFF; keep them in sync when the vendored version changes.
-
-# Same feature defines the Cargo build passes via CMAKE_C_FLAGS. They are
-# exported through `defines` because they change public struct layouts
-# (MBEDTLS_THREADING_C), so every C dependent must see them.
-MBEDTLS_DEFINES = [
-    "MBEDTLS_SSL_RECORD_SIZE_LIMIT",
-    "MBEDTLS_SSL_NULL_CIPHERSUITES",
-    "MBEDTLS_ED25519_PSA_DRIVER",
-    "MBEDTLS_THREADING_C",
-    "MBEDTLS_THREADING_PTHREAD",
-]
 
 config_setting(
     name = "fastbuild",
@@ -80,7 +70,7 @@ cc_library(
         "tf-psa-crypto/include/**/*.h",
     ]),
     copts = MBEDTLS_COPTS,
-    defines = MBEDTLS_DEFINES,
+    local_defines = MBEDTLS_DEFINES,
     includes = [
         "tf-psa-crypto/drivers/builtin/include",
         "tf-psa-crypto/drivers/everest/include",
@@ -118,6 +108,7 @@ cc_library(
     hdrs = glob(["include/**/*.h"]),
     copts = MBEDTLS_COPTS,
     includes = ["include"],
+    local_defines = MBEDTLS_DEFINES,
     implementation_deps = [":mbedtls_private_headers"],
     visibility = ["//mbedtls-sys:__pkg__"],
     deps = [":tfpsacrypto"],
@@ -150,6 +141,7 @@ cc_library(
     ],
     copts = MBEDTLS_COPTS,
     implementation_deps = [":mbedtls_private_headers"],
+    local_defines = MBEDTLS_DEFINES,
     visibility = ["//mbedtls-sys:__pkg__"],
     deps = [":mbedx509"],
 )

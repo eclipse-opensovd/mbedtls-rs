@@ -11,6 +11,7 @@
 
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_rust//rust:defs.bzl", "rust_library")
+load("//mbedtls-sys/vendor/mbedtls-4.0.0:defines.bzl", "MBEDTLS_DEFINES")
 
 cc_library(
     name = "ed25519_psa_driver",
@@ -18,6 +19,7 @@ cc_library(
     hdrs = [
         "csrc/ed25519_psa_driver.h",
     ],
+    local_defines = MBEDTLS_DEFINES,
     deps = ["//mbedtls-sys/vendor/mbedtls-4.0.0:mbedtls"],
     alwayslink = True,
 )
