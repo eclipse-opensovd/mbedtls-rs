@@ -33,7 +33,7 @@ tokio = ["dep:tokio"]
 multithread = ["mbedtls-sys/multithread"]
 
 [dependencies]
-ed25519-dalek = "2"
+ed25519-dalek = "3"
 mbedtls-sys = { workspace = true }
 tokio = { version = "1", features = [
   "io-util",
