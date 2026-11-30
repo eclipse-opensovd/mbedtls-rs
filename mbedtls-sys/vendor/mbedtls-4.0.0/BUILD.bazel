@@ -19,16 +19,16 @@ MBEDTLS_DEFINES = [
 ]
 
 config_setting(
-    name = "dbg",
-    values = {"compilation_mode": "dbg"},
+    name = "fastbuild",
+    values = {"compilation_mode": "fastbuild"},
 )
 
-# rules_foreign_cc configured CMake as Release for fastbuild and opt, where
-# the upstream flags end in -O2. Keep that so crypto code is not built at -O0
-# by default; dbg keeps the toolchain defaults like the CMake Debug build.
+# fastbuild would otherwise build crypto code at -O0; match the CMake Release
+# level there. dbg and opt keep the toolchain defaults (opt already passes
+# -O2), so user flags such as --copt=-Os are not overridden by rule copts.
 MBEDTLS_COPTS = ["-std=c99"] + select({
-    ":dbg": [],
-    "//conditions:default": ["-O2"],
+    ":fastbuild": ["-O2"],
+    "//conditions:default": [],
 })
 
 # Private include directories are implementation_deps so they do not leak to
