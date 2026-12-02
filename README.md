@@ -111,17 +111,17 @@ scripts/regenerate-bindings.sh
 
 ### Bazel
 
-The Bazel module ships `cargo-bazel-lock.json` so downstream modules can use
-its crate universe without repinning dependencies. After changing Cargo
-dependencies or crate-universe configuration, regenerate the crate-universe lockfile:
+The crate universe (`@mbedtls_crates`) is generated from `Cargo.toml` and
+`Cargo.lock`; no crate-universe lockfile is committed. After changing
+Cargo dependencies, update `Cargo.lock` with Cargo and rebuild:
 
 ```sh
-CARGO_BAZEL_REPIN=1 bazel fetch --lockfile_mode=update @mbedtls_crates//...
+cargo update -p <crate>
 bazel build //:mbedtls_rs
 ```
 
-Commit the generated `cargo-bazel-lock.json`. The Bazel module lockfile
-(`MODULE.bazel.lock`) is generated locally and ignored by Git.
+The Bazel module lockfile (`MODULE.bazel.lock`) is generated locally and
+ignored by Git.
 
 ### Cargo
 
