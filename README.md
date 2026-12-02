@@ -120,8 +120,8 @@ cargo update -p <crate>
 bazel build //:mbedtls_rs
 ```
 
-The Bazel module lockfile (`MODULE.bazel.lock`) is generated locally and
-ignored by Git.
+The Bazel module lockfile is disabled (`--lockfile_mode=off` in
+`.bazelrc`), so `MODULE.bazel.lock` is never written.
 
 ### Cargo
 
