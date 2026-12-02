@@ -111,8 +111,46 @@ scripts/regenerate-bindings.sh
 
 ### Bazel
 
-The crate universe (`@mbedtls_crates`) is generated from `Cargo.toml` and
-`Cargo.lock`; no crate-universe lockfile is committed. After changing
+Fetch mbedtls-rs as a source archive and declare its crate universe in the
+consuming module. A `bazel_dep` does not work: rules_rust 0.71.1 and later
+reject a crate universe without `lockfile` in a non-root module, and this
+repository ships none. The BUILD files here load `@rules_cc` and `@rules_rust`
+and expect the crate hub to be named `mbedtls_crates`:
+
+```starlark
+bazel_dep(name = "rules_cc", version = "0.2.18")
+bazel_dep(name = "rules_rust", version = "0.71.3")
+
+http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
+http_archive(
+    name = "mbedtls-rs",
+    integrity = "sha256-...",
+    strip_prefix = "mbedtls-rs-GIT_REV",
+    urls = ["https://github.com/eclipse-opensovd/mbedtls-rs/archive/GIT_REV.tar.gz"],
+)
+
+# A wrapper .bzl that re-exports the rules_rust crate extension
+# (`crate = _crate`) gives this hub its own extension identity.
+mbedtls_crates = use_extension("//bazel/crates:mbedtls_extension.bzl", "crate")
+mbedtls_crates.from_cargo(
+    name = "mbedtls_crates",
+    cargo_lockfile = "@mbedtls-rs//:Cargo.lock",
+    manifests = ["@mbedtls-rs//:Cargo.toml"],
+    skip_cargo_lockfile_overwrite = True,
+)
+use_repo(mbedtls_crates, "mbedtls_crates")
+```
+
+Then depend on `@mbedtls-rs//:mbedtls_rs`. The consuming module may add its
+own `lockfile = ...` to pin the resolved crates. For a working example see
+[eclipse-score/diagnostics](https://github.com/eclipse-score/diagnostics):
+[`MODULE.bazel`](https://github.com/eclipse-score/diagnostics/blob/main/MODULE.bazel)
+and
+[`bazel/crates/mbedtls_extension.bzl`](https://github.com/eclipse-score/diagnostics/blob/main/bazel/crates/mbedtls_extension.bzl).
+
+Within this repository the crate universe is generated from `Cargo.toml`
+and `Cargo.lock`; no crate-universe lockfile is committed. After changing
 Cargo dependencies, update `Cargo.lock` with Cargo and rebuild:
 
 ```sh
