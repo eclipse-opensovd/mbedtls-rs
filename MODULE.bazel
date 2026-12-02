@@ -41,7 +41,6 @@ mbedtls_crate_universe = use_extension(
 mbedtls_crate_universe.from_cargo(
     name = "mbedtls_crates",
     cargo_lockfile = "//:Cargo.lock",
-    lockfile = "//:cargo-bazel-lock.json",
     manifests = ["//:Cargo.toml"],
     skip_cargo_lockfile_overwrite = True,
 )
