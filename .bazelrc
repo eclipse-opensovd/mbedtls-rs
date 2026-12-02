@@ -10,6 +10,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 common --registry=https://bcr.bazel.build
+# No MODULE.bazel.lock: module resolution is redone on every fresh server.
+common --lockfile_mode=off
 build --incompatible_strict_action_env
 # on macos we disable codegen strip to avoid issues with the latest version.
 build --enable_platform_specific_config
